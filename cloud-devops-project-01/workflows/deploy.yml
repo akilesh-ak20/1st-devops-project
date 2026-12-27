@@ -41,3 +41,46 @@ jobs:
 
       - name: Deployment completed
         run: echo "Website successfully deployed to AWS S3!"
+
+name: Deploy Website to AWS S3
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'style.css'
+      - '.github/workflows/deploy.yml'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to S3
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::725123483283:role/GitHubActions-S3-Deploy
+          aws-region: ap-south-1
+
+      - name: Deploy HTML to S3
+        run: |
+          aws s3 cp index.html s3://my-cloud-devops-portfolio/index.html \
+            --content-type "text/html"
+
+      - name: Deploy CSS to S3
+        run: |
+          aws s3 cp style.css s3://my-cloud-devops-portfolio/style.css \
+            --content-type "text/css"
+
+      - name: Deployment completed
+        run: echo "Website successfully deployed to AWS S3!"
